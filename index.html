@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b2d"><title>Gizemli Zihin</title>
+<style>
+:root{--glass:rgba(10,28,23,.78);--line:rgba(255,255,255,.17);--gold:#f5cf72}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#183c2d}
+.scene{position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#8dc8d0 0%,#d6e7c5 42%,#4c8654 43%,#183e2d 100%);overflow:hidden}
+.scene:before{content:"";position:absolute;inset:0;background:
+radial-gradient(ellipse at 18% 29%,#fff8 0 5%,transparent 5.5%),
+linear-gradient(145deg,transparent 0 38%,#6e9d65 38.2% 52%,transparent 52.2%),
+linear-gradient(35deg,transparent 0 43%,#3d7148 43.2% 60%,transparent 60.2%),
+linear-gradient(180deg,transparent 0 48%,#244f36 48.2% 100%);opacity:.95}
+.scene:after{content:"";position:absolute;inset:45% -10% -5%;background:repeating-linear-gradient(105deg,transparent 0 42px,#ffffff0a 43px 45px),linear-gradient(180deg,#386d42,#102d24);border-radius:50% 50% 0 0}
+.wrap{max-width:760px;margin:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(40px + env(safe-area-inset-bottom,0px))}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.brand{font-size:22px;font-weight:900;letter-spacing:.3px;text-shadow:0 2px 12px #0008}.coins{background:#172d25d9;border:1px solid #ffffff35;padding:9px 13px;border-radius:30px;font-weight:800;color:var(--gold)}
+nav{display:flex;gap:8px;margin-bottom:14px}button{font:inherit;cursor:pointer;border:0;color:inherit}
+.tab,.small{padding:10px 14px;border-radius:13px;background:#10271fc9;color:#fff;border:1px solid var(--line);font-weight:700}.tab.active{background:#e8bd5c;color:#243324}
+.panel{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px);border-radius:22px;padding:20px;box-shadow:0 18px 45px #07170f66}
+h1{font-size:25px;margin:0 0 8px}h3{margin:16px 0 4px;font-size:15px;color:#c0d4c5}p{color:#e1eee4;line-height:1.5}.muted{color:#c0d4c5;font-size:13px}
+.progress{height:9px;border-radius:20px;background:#ffffff25;overflow:hidden;margin:15px 0}.bar{height:100%;background:linear-gradient(90deg,#f2c45f,#fff0b4);width:0%;transition:width .4s}
+.question{font-size:21px;font-weight:800;line-height:1.4;margin:20px 0}.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.answer{padding:14px 12px;border-radius:14px;background:#f3f6ed;color:#20372b;font-weight:750;min-height:54px;text-align:left}
+.answer:disabled{opacity:.7}.answer.correct,.answer.correct:disabled{background:#1fae5b;color:#fff;opacity:1;box-shadow:0 0 16px #1fae5b}.answer.wrong{background:#e0364f;color:#fff;box-shadow:0 0 16px #e0364f}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}.primary{padding:12px 17px;border-radius:13px;background:var(--gold);color:#243324;font-weight:900}.secondary{padding:12px 15px;border-radius:13px;background:#ffffff18;color:white;border:1px solid var(--line);font-weight:750}
+.feedback{min-height:28px;margin-top:13px;font-weight:750}.hint{margin-top:12px;padding:12px;border-radius:13px;background:#ffffff12;color:#f5e4b6}
+.hidden{display:none!important}.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:14px}.level{padding:12px 4px;border-radius:11px;background:#ffffff16;color:#fff;border:1px solid #ffffff22;font-weight:800;text-align:center;opacity:.45}.level.done{background:#1fae5b99;opacity:1}.level.current{background:#e9bd5e;color:#243324;opacity:1}
+.shopitem{padding:15px;border:1px solid var(--line);border-radius:15px;margin-top:11px;background:#ffffff0c}.shopitem strong{display:block;font-size:17px}.shopitem button{margin-top:10px}.notice{font-size:13px;color:#f7e4b2;background:#6b5125a8;padding:12px;border-radius:12px;margin-top:14px}
+.ov{position:fixed;inset:0;background:rgba(5,15,10,.72);display:none;align-items:center;justify-content:center;padding:20px;z-index:40}.ov.on{display:flex}.ov .panel{max-width:420px;width:100%;text-align:center}.big{font-size:56px}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:60}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top,0px));transform:translate(-50%,-140px);background:#f5cf72;color:#243324;padding:12px 18px;border-radius:14px;font-weight:800;z-index:70;transition:transform .3s;max-width:92%;text-align:center}.toast.on{transform:translate(-50%,0)}
+@media(max-width:420px){.answers{grid-template-columns:1fr}.panel{padding:16px}.question{font-size:19px}}
+</style></head><body>
+<div class="scene" id="scene"></div><main class="wrap">
+<header class="top"><div class="brand">GİZEMLİ ZİHİN</div><div style="display:flex;gap:8px;align-items:center"><button class="small" id="mute" aria-label="Ses">🔊</button><div class="coins">● <span id="coins">0</span> jeton</div></div></header>
+<nav><button class="tab active" id="gameTab">Oyun</button><button class="tab" id="levelsTab">Bölümler</button><button class="tab" id="shopTab">Mağaza</button></nav>
+<section class="panel" id="gamePage">
+<div class="muted" id="levelLabel"></div><div class="progress"><div class="bar" id="bar"></div></div>
+<h1 id="heading">Zihnini kullan!</h1><div class="question" id="question"></div>
+<div class="answers" id="answers"></div><div class="feedback" id="feedback"></div><div id="hint" class="hint hidden"></div>
+<div class="actions"><button class="secondary" id="hintBtn">İpucu (5 jeton)</button><button class="primary hidden" id="retry">Farklı Soru Ver</button></div>
+<p class="muted">Her 3 bölüm tamamladığında 5 jeton kazanırsın. İpucu 5 jetondur.</p>
+</section>
+<section class="panel hidden" id="levelsPage"><h1>Bölümler</h1><p class="muted">1–25 Kolay · 26–55 Orta · 56–85 Zor · 86–120 Çok zor · 121–153 Uzman. Sorular tekrar edilmediği için tamamlanan bölümler yeniden oynanmaz.</p><div class="levelgrid" id="levelgrid"></div></section>
+<section class="panel hidden" id="shopPage"><h1>Mağaza</h1><p id="bal"></p>
+<h3>DOĞA TEMALARI (jetonla)</h3><div id="themes"></div>
+<div class="notice">Gerçek para ile satın alma ve reklam özellikleri şimdilik oyunda bulunmuyor. Jetonları bölümleri tamamlayarak kazanabilir, ipucu ve doğa temalarını oyun içi jetonlarla kullanabilirsin. Diğer özellikler ilerideki bir güncellemeyle eklenebilir.</div>
+</section></main>
+<div class="ov" id="tier"><div class="panel"><div class="big">🌄</div><h1 id="tt"></h1><p id="ts"></p><button class="primary" id="tgo" style="width:100%">Devam Et</button></div></div>
+<canvas id="cf"></canvas><div class="toast" id="toast"></div>
+<script>
+const M=`Ben giderim o gider, ben dururum o durur. Nedir?|gölge|Işık olduğunda yanında belirir.
+Dişleri var ama ısırmaz. Nedir?|tarak|Sabahları aynanın önünde kullanılır.
+Gözü var görmez, ucu var batırır. Nedir?|iğne|Dikiş kutusunda bulunur.
+Elleri var tutmaz, yüzü var gülmez. Nedir?|saat|Duvarda ya da bilekte taşınır.
+Kanatsız uçar, gözsüz ağlar. Nedir?|bulut|Başımızın üstünde dolaşır.
+Dört ayağı var yürümez, sırtına oturanı taşır. Nedir?|sandalye|Arkalığı vardır.
+Ne kadar kurutursa o kadar ıslanır. Nedir?|havlu|Banyodan çıkınca ona sarılırsın.
+Yaz kış yeşil kalan, yaprakları iğne gibi olan ağaç hangisidir?|çam/çam ağacı|Kozalak verir.
+Gündüz gökte parlayan, sarı ve sıcak top nedir?|güneş|Gezegenimizin ışık kaynağıdır.
+Çiçekten çiçeğe konar, bal yapar. Nedir?|arı|Kovanda yaşar.
+Ne kadar çok alırsan o kadar çok bırakırsın. Nedir?|adım/iz|Yolda arkanda kalır.
+Söylediğin anda yok olur. Nedir?|sessizlik/sessiz|Ses çıkınca kaybolur.
+Uyurken görürsün, uyanınca unutursun. Nedir?|rüya|Gözler kapalıyken izlenir.
+Şehirleri var ev yok, denizleri var su yok. Nedir?|harita|Yolcunun en iyi yardımcısıdır.
+Dişleri var ağzı yok, ağaç keser. Nedir?|testere|Marangozun çantasında bulunur.
+Yedikçe büyür, su içince ölür. Nedir?|ateş/yangın/alev|Odun onun yemeğidir.
+Sen bağırırsın, o tekrarlar ama kendisi yoktur. Nedir?|yankı|Dağlarda ve kuyularda duyulur.
+Kapısı pencere yok, içi sarı ve beyaz. Nedir?|yumurta|Kümesten çıkar.
+Ne kadar çoğalırsa o kadar az görürsün. Nedir?|karanlık|Işığın tam tersidir.
+Başı var saçı yok, doğrarken ağlatır. Nedir?|soğan|Kabukları katmanlıdır.
+Çobanın 10 koyunu vardı, dokuzu hariç hepsi öldü. Kaç koyun kaldı?|9/dokuz|Cümleyi dikkatle oku.
+Bir ailede 3 oğlan var ve her oğlanın bir kız kardeşi var. En az kaç çocuk vardır?|4/dört|Kız kardeş ortak olabilir.
+2, 6, 12, 20, 30, ? Sıradaki sayı kaçtır?|42|Ardışık farklara bak.
+Önünde 3 elma var, 2 elma alırsan kaç elman olur?|2/iki|Sen aldıklarını sayarsın.
+Yağmurda şemsiyesiz yürüyen adamın saçının teli bile ıslanmadı. Neden?|kel/adam kel/kel olduğu için|Islanacak bir şeyi yoktu.
+Bir yarışta ikinciyi geçtin. Kaçıncı oldun?|2/ikinci/ikinciyim|Birinciyi geçmedin.
+Kutuda 6 kırmızı, 4 mavi top var. Gözün kapalıyken en az kaç top çekersen aynı renkten iki top garantilersin?|3/üç|Sadece iki renk var.
+Anahtarı var kilidi yok, boşluğu var odası yok. Nedir?|klavye|Bilgisayarla birlikte kullanılır.
+Saat 3:15 iken akrep ile yelkovan arasındaki açı kaç derecedir?|7.5/7,5|Akrep tam 3 değil, biraz ilerlemiştir.
+Kuyudaki kurbağa gündüz 3 m çıkıyor, gece 2 m kayıyor. Kuyu 10 m ise kaçıncı gün çıkar?|8/sekiz|Son gün gece kaymaz.
+Adam: "Kardeşim yok ama bu adamın babası, babamın oğludur." Fotoğraftaki kişi kim?|oğlu/oğlum/kendi oğlu|Babasının oğlu kim olabilir?
+Odanın dört köşesinde birer kedi var. Her kedinin önünde 3 kedi görünüyor. Odada kaç kedi var?|4/dört|Her kedi diğer üçünü görür.
+2, 3, 5, 7, 11, ? Sıradaki sayı kaçtır?|13|Yalnızca bir ve kendisine bölünen sayılar.
+Bir sayının yarısının yarısı 5 ise sayı kaçtır?|20|İşlemi tersten yap.
+Çiftçi tilki, tavuk ve darıyı karşıya geçirecek. Kayık yalnız bir şey alır; tilki tavuğu, tavuk darıyı yer. Önce neyi götürmeli?|tavuk|Diğer ikisi birlikte kalabilir.
+Verilir, tutulur, bozulursa güven kaybolur. Nedir?|söz|Ağızdan çıkar.
+Dünyayı gezer ama köşesine yapışıktır. Nedir?|pul|Zarfın üzerinde bulunur.
+Ayağı yok koşar, ağzı yok gürler, yatağı vardır. Nedir?|nehir/ırmak/dere/akarsu|Sonunda denize ulaşır.
+Küçükken dört, gençken iki, yaşlanınca üç ayakla yürür. Nedir?|insan|Bunu sorana Sfenks denir.
+3 işçi 3 duvarı 3 günde örüyor. 9 işçi 9 duvarı kaç günde örer?|3/üç|Her işçi aynı hızda çalışır.
+Bir göl, her gün iki katına çıkan nilüferle kaplanıyor. 48. günde tamamen kaplanıyorsa yarısı kaçıncı gün kaplanır?|47|Büyüme her gün iki katıdır.
+Baba ile oğlun yaşları toplamı 50. Baba oğlunun 4 katı yaşındadır. Oğul kaç yaşında?|10/on|Toplam beş parça eder.
+Sıfırdan büyük hangi sayının iki katı, kendi karesinin yarısına eşittir?|4/dört|2x = x² / 2 denklemini düşün.
+Karanlıkta 10 sağ ve 10 sol eldiven karışık duruyor. Bir çift garantilemek için en az kaç eldiven çekmelisin?|11/on bir|En kötü durumda hep aynı taraftan çekersin.
+5 makine 5 dakikada 5 parça üretiyor. 100 makine 100 parçayı kaç dakikada üretir?|5/beş|Önce bir makinenin hızını bul.
+100 kapı kapalı. 1. kişi hepsini açıyor, 2. kişi 2’nin katlarının, 3. kişi 3’ün katlarının durumunu değiştiriyor; bu 100. kişiye kadar sürüyor. Sonunda kaç kapı açık kalır?|10/on|Tam kare sayılar özeldir.
+1, 11, 21, 1211, 111221, ? Sıradaki sayı nedir?|312211|Önceki satırı yüksek sesle oku.
+x + 1/x = 3 ise x² + 1/x² kaçtır?|7/yedi|İfadenin karesini al.
+Bir üçgenin ve bir dörtgenin iç açıları toplamı kaç derecedir?|540|Üçgenin toplamı 180 derecedir.
+Satranç tahtasında toplam kaç kare vardır?|204|Yalnız küçük kareleri sayma.
+KALEM sözcüğünün harfleriyle anlamlı olmasa da kaç farklı sözcük yazılır?|120|Beş harf de birbirinden farklı.
+1’den 100’e kadar tüm sayıların toplamı kaçtır?|5050|Baştan ve sondan çiftler kur.
+İki basamaklı bir sayının rakamları toplamı 9. Rakamların yeri değişince sayı 27 artıyor. Sayı kaç?|36|Onlar basamağı birler basamağından küçüktür.`;
+const X=`0|Sırtında hörgücü var, çölde uzun süre susuz yaşar. Nedir?|deve|Kum denizinde yük taşır.
+0|Yağmurdan sonra gökte beliren yedi renkli kemer nedir?|gökkuşağı|Güneşle yağmur buluşunca görünür.
+1|Gece görünür, gündüz saklanır, sayısı binlerce. Nedir?|yıldız|Uzaktaki parıltılardır.
+1|Önünden geçeni gösterir ama kendi yüzü yoktur. Nedir?|ayna|Camdan yapılır, arkası kaplanır.
+2|Bir sayının yarısına 7 ekleyince kendisine eşit oluyor. Sayı kaç?|14/on dört|Yarısı artı 7, kendisine eşit.
+2|5 ile 15 arasındaki tam sayılar (ikisi de dahil) kaç tanedir?|11/on bir|İki ucu da say.
+3|8 kişi birbiriyle birer kez tokalaşıyor. Toplam kaç tokalaşma olur?|28|Her çift yalnız bir kez sayılır.
+3|2’nin 10. kuvveti kaçtır?|1024|Beşinci kuvveti 32’dir.
+4|Alanı 144 metrekare olan karenin çevresi kaç metredir?|48|Önce bir kenarı bul.
+4|Bir üçgenin iki açısı 50 ve 60 derecedir. Üçüncü açısı kaç derecedir?|70|Toplam 180 derecedir.`;
+const D=`Yankı,Rüzgar,Ayna
+Testere,Çatal,Fırça
+Kalem,Çivi,Diken
+Heykel,Ayna,Takvim
+Kuş,Uçurtma,Balon
+At,Masa,Yatak
+Sabun,Terlik,Perde
+Meşe,Çınar,Palmiye
+Ay,Bulut,Lamba
+Kelebek,Sinek,Karınca
+Para,Zaman,Nefes
+Sır,Yankı,Rüya
+Uyku,Karanlık,Yorgunluk
+Defter,Resim,Pusula
+Tarak,Makas,Çatal
+Su,Kurt,Duman
+Ses,Radyo,Telefon
+Ceviz,Kavun,Kabak
+Sis,Gölge,Duman
+Havuç,Patates,Salatalık
+1,0,10
+3,6,7
+40,36,44
+1,3,5
+Şapka taktı,Çok hızlı yürüdü,Yağmur dindi
+1,3,4
+2,4,5
+Fare,Ekran,Hoparlör
+0,15,22.5
+7,10,12
+Kendisi,Babası,Kardeşi
+3,8,12
+12,14,15
+10,15,25
+Tilki,Darı,Hiçbirini
+Para,Hediye,Kapı
+Harita,Bulut,Uçak
+Rüzgar,Tren,Şelale
+Köpek,Kuş,Maymun
+1,6,9
+24,46,49
+8,12,15
+2,8,16
+10,12,20
+1,20,100
+9,50,100
+211231,1211,213211
+5,9,11
+360,450,720
+64,140,285
+24,60,720
+5000,5100,5150
+27,45,63
+At,Fil,Zürafa
+Şimşek,Sis,Bulut
+Ay,Uçak,Kandil
+Cam,Su,Resim
+7,12,21
+9,10,12
+16,32,56
+512,100,1000
+24,36,12
+60,80,110`;
+const Y=`0|Kışın gökten yağan, beyaz ve soğuk şey nedir?|kar|Dağların tepesini örter.|Yağmur,Sis,Rüzgar
+0|Uyurken başımızı koyarız, yumuşaktır. Nedir?|yastık|Yatakta bulunur.|Battaniye,Çarşaf,Halı
+0|Kanatlıdır, gece avlanır, mağarada baş aşağı asılı uyur. Nedir?|yarasa|Karanlıkta ses dalgalarıyla yolunu bulur.|Kartal,Baykuş,Serçe
+0|Yaprakların sararıp döküldüğü mevsim hangisidir?|sonbahar|Yazdan sonra gelir.|İlkbahar,Yaz,Kış
+0|Süt verir, ot yer, ‘möö’ diye ses çıkarır. Nedir?|inek|Çiftlikte yaşar.|At,Köpek,Tavuk
+0|Arıların çiçeklerden yaptığı tatlı şey nedir?|bal|Kahvaltıda ekmeğe sürülür.|Şeker,Süt,Reçel
+1|Suyun üstünde yüzer, denizde yolcu ve yük taşır. Nedir?|gemi|Dümeni ve demiri vardır.|Uçak,Tren,Kamyon
+1|Mektup yutar ama hiç yemek yemez. Nedir?|posta kutusu|Sokakta ya da kapı önünde durur.|Çöp kutusu,Dolap,Sandık
+1|İki tekerleği, pedalı ve gidonu vardır, motoru yoktur. Nedir?|bisiklet|Ayak gücüyle ilerler.|Motosiklet,Otobüs,Tren
+1|Bir günde kaç saat vardır?|24|Dünyanın kendi çevresindeki bir turu.|12,36,48
+1|Cumartesiden sonra hangi gün gelir?|pazar|Hafta sonunun ikinci günüdür.|Pazartesi,Cuma,Salı
+1|Sonbahardan sonra gelen, karlı mevsim hangisidir?|kış|Yılın en soğuk mevsimidir.|Yaz,İlkbahar,Sonbahar
+2|Bir sayıyı 3 ile çarpıp 4 ekleyince 19 buluyorum. Sayı kaçtır?|5|İşlemleri sondan başa doğru yap.|4,6,7
+2|Bir saat 12 kez çalıyor ve bu 11 saniye sürüyor. Aynı saatin 6 kez çalması kaç saniye sürer?|5|Vuruşlar arasındaki boşlukları say.|5.5,6,3
+2|Bir tren 2 saatte 150 km gidiyor. Aynı hızla 5 saatte kaç km gider?|375|Önce bir saatlik yolu bul.|300,325,450
+2|Bir dikdörtgenin uzun kenarı 8 cm, kısa kenarı 5 cm. Çevresi kaç cm’dir?|26|İki uzun, iki kısa kenar vardır.|40,13,32
+2|Üç ardışık sayının toplamı 24. En büyük sayı kaçtır?|9|Ortadaki sayı ortalamadır.|7,8,10
+2|Bir sayının yüzde 20’si 6 ise sayının kendisi kaçtır?|30|Yüzde yirmi, beşte birdir.|12,26,120
+3|Bir sayının 3 katı, kendisinin 12 fazlasına eşittir. Sayı kaçtır?|6|Denklem: 3x = x + 12.|4,8,9
+3|1 ile 20 arasında (20 dahil) kaç asal sayı vardır?|8|İki ile başla, tek tek ele.|7,9,10
+3|Çevresi 30 cm olan bir dikdörtgenin bir kenarı 9 cm. Alanı kaç cm²’dir?|54|Diğer kenarı önce bul.|45,60,81
+3|Bir sınıfta 30 öğrenci var; kızlar erkeklerin iki katıdır. Kaç kız vardır?|20|Erkek sayısına x de.|10,15,25
+3|Pozitif bir sayının karesi 169’dur. Sayı kaçtır?|13|12 ile 14 arasında düşün.|11,14,17
+3|Bir bilet 18 TL. 5 bilet alıp 100 TL verirsen para üstü kaç TL olur?|10|Önce toplam tutarı hesapla.|8,15,20
+4|1 ile 50 arasında 7’ye tam bölünen kaç sayı vardır?|7|Elliyi yediye böl.|6,8,9
+4|5’e bölününce 3, 7’ye bölününce 2 kalan en küçük pozitif sayı kaçtır?|23|5’e bölününce 3 kalanlar 3, 8, 13 diye gider.|13,18,28
+4|1, 4 ve 7 rakamlarıyla yazılabilen en büyük üç basamaklı sayı hangisidir?|741|En büyük rakam yüzler basamağında olmalı.|714,471,147
+4|Sepette 12 yumurta var. Üçte biri kırıldı, kalanın yarısı kullanıldı. Kaç yumurta kaldı?|4|Önce kırılanları çıkar.|2,6,8
+4|Saat 6:00’da akrep ile yelkovan arasındaki açı kaç derecedir?|180|Biri 12’yi, diğeri 6’yı gösterir.|90,120,150
+4|Ardışık 5 tek sayının toplamı 55. En küçüğü kaçtır?|7|Ortadaki sayıyı bulmak yeterli.|5,9,11`;
+const $=id=>document.getElementById(id);
+const cap=s=>s.charAt(0).toLocaleUpperCase("tr")+s.slice(1);
+const T=l=>l<=25?0:l<=55?1:l<=85?2:l<=120?3:4;
+const TN=["Kolay","Orta","Zor","Çok zor","Uzman"],TM=["","Orta seviyeye geçtin!","Zor seviyeye geçtin!","Çok zor seviyeye geçtin!","Uzman seviyeye geçtin!"],TR=[26,56,86,121],MAXL=153,GOAL=[55,60,60,65,63];
+const Q=[],DL=D.split("\n");
+M.split("\n").forEach((l,i)=>{const p=l.split("|");Q.push({id:i+1,t:i<10?0:i<20?1:i<30?2:i<40?3:4,q:p[0],a:cap(p[1].split("/")[0]),h:p[2],d:DL[i].split(",")})});
+X.split("\n").forEach((l,i)=>{const p=l.split("|");Q.push({id:53+i+1,t:+p[0],q:p[1],a:cap(p[2].split("/")[0]),h:p[3],d:DL[53+i].split(",")})});
+Y.split("\n").forEach(l=>{const p=l.split("|");Q.push({id:Q.length+1,t:+p[0],q:p[1],a:cap(p[2].split("/")[0]),h:p[3],d:p[4].split(",")})});
+// Yedek soru üretici: sabit tohumlu, her açılışta aynı sorular ve aynı kimlikler üretilir.
+(function(){let s=20260101;const R=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pk=a=>a[ri(0,a.length-1)],seen=new Set(Q.map(x=>x.q));
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=ri(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const add=(t,q,a,w,h)=>{a=String(a);w=[...new Set(w.map(String))].filter(x=>x!==a);if(w.length<3||seen.has(q))return 0;seen.add(q);Q.push({id:Q.length+1,t,q,a:cap(a),h,d:w.slice(0,3).map(cap)});return 1};
+const nr=(a,o)=>o.map(x=>a+x).filter(x=>x>=0),gc=(a,b)=>b?gc(b,a%b):a,F=[1,1,2,6,24,120,720,5040];
+const C={meyve:["elma","armut","kiraz","muz","üzüm","çilek","karpuz","şeftali"],hayvan:["kedi","köpek","at","inek","koyun","tavşan","aslan","kuş"],renk:["kırmızı","mavi","yeşil","sarı","mor","turuncu"],taşıt:["araba","otobüs","tren","gemi","uçak","bisiklet"],sebze:["havuç","patates","soğan","ıspanak","pırasa","marul"],mevsim:["ilkbahar","yaz","sonbahar","kış"],gezegen:["Mars","Venüs","Jüpiter","Satürn","Neptün"]};
+const AY=["Ocak","Şubat","Mart","Nisan","Mayıs","Haziran","Temmuz","Ağustos","Eylül","Ekim","Kasım","Aralık"];
+const G=[[
+()=>{const k=Object.keys(C),a=pk(k),b=pk(k);if(a===b)return 0;const x=sh(C[a]).slice(0,3),y=pk(C[b]);return add(0,sh([...x,y]).join(", ")+": hangisi diğerlerinden farklı gruptadır?",y,x,"Üçünün ortak bir özelliği var.")},
+()=>{const a=ri(2,20),b=ri(2,20),o=ri(0,2);if(o===0)return add(0,a+" + "+b+" kaç eder?",a+b,nr(a+b,[1,-1,2,-2,10]),"Sayıları birlikte say.");if(o===1)return a>b?add(0,a+" - "+b+" kaç eder?",a-b,nr(a-b,[1,-1,2,-2,10]),"Büyük sayıdan küçüğü çıkar."):0;const x=ri(2,5),y=ri(2,9);return add(0,x+" × "+y+" kaç eder?",x*y,nr(x*y,[x,-x,y,-y,1]),"Aynı sayıyı tekrar tekrar topla.")}
+],[
+()=>{const s=ri(1,15),d=ri(2,9),t=[0,1,2,3].map(i=>s+d*i),n=s+d*4;return add(1,t.join(", ")+", ? Sıradaki sayı kaçtır?",n,nr(n,[1,-1,d,-d,2]),"Ardışık sayıların farkına bak.")},
+()=>{const a=ri(6,12),b=ri(6,12),p=a*b;return add(1,a+" × "+b+" kaçtır?",p,[p+a,p-b,a*(b+1),p+b,p-a],"Çarpım tablosunu hatırla.")},
+()=>{const i=ri(0,11),k=ri(2,9),n=(j)=>AY[(i+k+j+12)%12];return add(1,AY[i]+" ayından "+k+" ay sonra hangi ay gelir?",n(0),[n(1),n(-1),n(2),n(-2)],"Ayları sırayla say; Aralık’tan sonra Ocak gelir.")}
+],[
+()=>{const x=ri(1,20)*20,y=pk([10,20,25,50,75]),r=x*y/100;return add(2,x+" sayısının yüzde "+y+"’si kaçtır?",r,[x*y/10,x/y,r+10,x-r].filter(Number.isInteger),"Yüzdeyi kesre çevir: yüz parçadan "+y+" tane.")},
+()=>{const a=ri(2,9),x=ri(2,15),b=ri(1,20),c=a*x+b;return add(2,a+"x + "+b+" = "+c+" ise x kaçtır?",x,[x+1,x-1,c-b,x+2,x+3],"Önce sabit sayıyı karşı tarafa at.")},
+()=>{const a=ri(3,12),b=ri(a+1,20);return add(2,"Kısa kenarı "+a+" cm, uzun kenarı "+b+" cm olan dikdörtgenin çevresi kaç cm’dir?",2*(a+b),[a*b,a+b,2*a+b,a+2*b],"İki kısa ve iki uzun kenar vardır.")},
+()=>{const a=ri(2,30),b=ri(2,30),c=ri(2,30),t=a+b+c;return t%3?0:add(2,a+", "+b+" ve "+c+" sayılarının ortalaması kaçtır?",t/3,[t/3+1,t/3-1,t,t/3+2],"Toplamı sayı adedine böl.")}
+],[
+()=>{const s=ri(1,5),r=ri(2,4),t=[0,1,2,3].map(i=>s*r**i),n=s*r**4;return add(3,t.join(", ")+", ? Sıradaki sayı kaçtır?",n,[n+r,n-r,n*r,n+s*r],"Terimler arasındaki oranı bul.")},
+()=>{const g=ri(2,9),p=ri(2,8),q=ri(2,8);return p===q||gc(p,q)!==1?0:add(3,g*p+" ve "+g*q+" sayılarının en büyük ortak böleni (EBOB) kaçtır?",g,[g+1,g*2,p,q,g-1],"İki sayıyı da tam bölen en büyük sayıyı ara.")},
+()=>{const n=ri(5,15);return add(3,n+" kişi birbiriyle birer kez tokalaşıyor. Toplam kaç tokalaşma olur?",n*(n-1)/2,[n*(n-1),n*n/2|0,n*(n+1)/2,n-1],"Her çift yalnız bir kez sayılır.")},
+()=>{const a=ri(11,29);return add(3,a+" sayısının karesi kaçtır?",a*a,[a*2,a*a+a,a*a-a,a*a+10],"Sayıyı kendisiyle çarp.")}
+],[
+()=>{const n=ri(20,60);return add(4,"1’den "+n+"’e kadar olan tüm doğal sayıların toplamı kaçtır?",n*(n+1)/2,[n*(n+1),n*n/2|0,n*(n-1)/2,n*(n+1)/2+n],"Baştan ve sondan çiftler kur.")},
+()=>{const n=ri(4,7);return add(4,n+" farklı kitap bir rafa kaç farklı şekilde dizilebilir?",F[n],[n*n,F[n]/2,F[n-1],F[n]+n],"Her sıra için seçenek sayısı bir azalır.")},
+()=>{const a=ri(100,999),b=ri(6,13),r=a%b,o=[];for(let i=0;i<b;i++)if(i!==r)o.push(i);return add(4,a+" sayısı "+b+"’e bölündüğünde kalan kaçtır?",r,sh(o).slice(0,3),"Bölenin en büyük katını sayıdan çıkar.")},
+()=>{const t=ri(0,1),b=t?3:2,n=t?ri(3,7):ri(8,15),v=b**n;return add(4,b+" üzeri "+n+" kaçtır?",v,[v*b,v/b,v+b,v-b],"Çarpmayı adım adım yap.")},
+()=>{const a=ri(1,9),b=ri(1,9);if(a===b)return 0;const t=[a,b];for(let i=2;i<6;i++)t.push(t[i-1]+t[i-2]);return add(4,t.slice(0,5).join(", ")+", ? Sıradaki sayı kaçtır?",t[5],[t[5]+1,t[5]-1,t[4]*2,t[4]+t[2]],"Her terim, kendinden önceki terimlerle bağlantılı.")}
+]];
+const GN=["Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi","Pazar"];
+G[0].push(()=>{const i=ri(0,6),k=ri(2,6),n=j=>GN[(i+k+j+7)%7];return add(0,GN[i]+" gününden "+k+" gün sonra hangi gün gelir?",n(0),[n(1),n(-1),n(2),n(-2)],"Günleri sırayla say; Pazar’dan sonra Pazartesi gelir.")});
+G[1].push(()=>{const a=ri(5,60);return add(1,"Bir sayının iki katı "+a*2+" ise sayının kendisi kaçtır?",a,[a*2,a+2,a-2,a*4],"İki katını almanın tersini yap.")});
+G[2].push(()=>{const h=ri(1,5),m=ri(5,55);return add(2,h+" saat "+m+" dakika kaç dakikadır?",h*60+m,[h+m,h*100+m,h*60+m+10,h*60-m],"Bir saat 60 dakikadır.")});
+for(let t=0;t<5;t++){let n=0;while(Q.filter(x=>x.t===t).length<GOAL[t]&&n++<30000)G[t][ri(0,G[t].length-1)]()}
+// Zorluk ayarı: üretilen sorular seviye içinde kolaydan zora (sayılar büyüdükçe, metin uzadıkça) sıralanır.
+const gq=Q.splice(93),w=q=>(q.q.match(/\d+/g)||[]).reduce((s,x)=>s+Math.log10(+x+1),0)+q.q.length/80;gq.sort((a,b)=>a.t-b.t||w(a)-w(b)||(a.q<b.q?-1:1));gq.forEach(x=>{x.id=Q.length+1;Q.push(x)})})();
+// ---- Kayıt sistemi ----
+const KEY="gizemli_zihin_v2";
+const def=()=>({lvl:1,tok:0,used:[],rew:[],hb:[],th:["orman"],theme:"orman",ads:false,snd:true,cur:0,last:0,wr:false,tiers:[]});
+const THEMES=[["orman","Orman",0,"none"],["gol","Göl",15,"hue-rotate(140deg) saturate(1.1)"],["dag","Dağ",15,"saturate(.3) brightness(1.1)"],["gunbatimi","Gün Batımı",20,"sepia(.55) hue-rotate(-35deg) saturate(1.6)"]];
+function sane(o){const d=def();if(!o||typeof o!=="object")return d;
+const I=(x,a,b,v)=>Number.isInteger(x)&&x>=a&&x<=b?x:v,A=(a,f)=>Array.isArray(a)?[...new Set(a.filter(f))]:[];
+const qid=x=>Number.isInteger(x)&&x>=1&&x<=Q.length;
+d.lvl=I(o.lvl,1,MAXL+1,1);d.tok=I(o.tok,0,1e6,0);d.cur=I(o.cur,0,Q.length,0);d.last=I(o.last,0,Q.length,0);
+d.used=A(o.used,qid);d.hb=A(o.hb,qid);d.rew=A(o.rew,x=>Number.isInteger(x)&&x>=1&&x<=51);d.tiers=A(o.tiers,x=>TR.includes(x));
+d.th=A(o.th,x=>THEMES.some(t=>t[0]===x));if(!d.th.includes("orman"))d.th.push("orman");
+d.theme=d.th.includes(o.theme)?o.theme:"orman";d.ads=o.ads===true;d.snd=o.snd!==false;
+d.wr=o.wr===true;if(d.cur&&Q[d.cur-1].t!==T(Math.min(d.lvl,MAXL)))d.cur=0;if(d.cur&&!d.used.includes(d.cur))d.used.push(d.cur);if(!d.cur)d.wr=false;return d}
+let S;try{S=sane(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=def()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+// ---- Ses ----
+let AC=null;
+function ctx(){try{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();return AC}catch(e){return null}}
+function tone(f,t,d,type="sine",v=.2){if(!S.snd)return;const a=ctx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain(),s=a.currentTime+t;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(v,s+.02);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.05)}catch(e){}}
+function yay(){if(!S.snd)return;const a=ctx();if(!a)return;try{[523,659,784,1047,1319].forEach((f,k)=>tone(f,k*.11,.3,"triangle",.22));const o=a.createOscillator(),f=a.createBiquadFilter(),g=a.createGain(),t=a.currentTime+.4;o.type="sawtooth";o.frequency.setValueAtTime(330,t);o.frequency.exponentialRampToValueAtTime(700,t+.5);o.frequency.exponentialRampToValueAtTime(600,t+.9);f.type="bandpass";f.Q.value=4;f.frequency.setValueAtTime(700,t);f.frequency.exponentialRampToValueAtTime(2200,t+.6);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+1);o.connect(f);f.connect(g);g.connect(a.destination);o.start(t);o.stop(t+1.05)}catch(e){}
+try{const u=new SpeechSynthesisUtterance("Yaşasın!");u.lang="tr-TR";u.pitch=1.7;u.rate=1.1;speechSynthesis.speak(u)}catch(e){}}
+const snd={ok:()=>[523,659,784,1047].forEach((f,k)=>tone(f,k*.09,.25,"triangle")),no:()=>{tone(220,0,.25,"sawtooth",.15);tone(150,.18,.4,"sawtooth",.15)},coin:()=>{tone(988,0,.1,"square",.12);tone(1319,.1,.3,"square",.12)},tap:()=>tone(500,0,.07,"triangle",.12)};
+function confetti(){try{const c=$("cf");c.width=innerWidth;c.height=innerHeight;const x=c.getContext("2d");const P=Array.from({length:150},()=>({x:Math.random()*c.width,y:-Math.random()*c.height*.6,v:2+Math.random()*4,r:4+Math.random()*5,c:"hsl("+(Math.random()*360|0)+",90%,60%)",s:Math.random()*2-1}));let f=0;(function d(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.y+=p.v;p.x+=p.s;x.fillStyle=p.c;x.fillRect(p.x,p.y,p.r,p.r*1.6)});if(++f<260)requestAnimationFrame(d);else x.clearRect(0,0,c.width,c.height)})()}catch(e){}}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),2600)}
+// ---- Oyun ----
+const hide=a=>a.forEach(i=>$(i).classList.add("hidden")),show=a=>a.forEach(i=>$(i).classList.remove("hidden"));
+function hud(){$("coins").textContent=S.tok;$("bal").textContent="Bakiyen: "+S.tok+" jeton";$("mute").textContent=S.snd?"🔊":"🔇"}
+function applyTheme(){const t=THEMES.find(x=>x[0]===S.theme)||THEMES[0];$("scene").style.filter=t[3]}
+function pickQ(){if(S.cur)return;const c=Q.find(x=>x.t===T(S.lvl)&&!S.used.includes(x.id));if(c){S.cur=c.id;S.used.push(c.id);S.last=c.id}S.wr=false;save()}
+let lock=false;
+function render(){hud();const L=S.lvl;
+if(L>MAXL){$("levelLabel").textContent="TAMAMLANDI";$("bar").style.width="100%";$("heading").textContent="Sona Geldin!";$("question").innerHTML="Tebrikler! 153 bölümün tamamını bitirdin!<br><br>Güncelleme yakında!";hide(["answers","hint","hintBtn","retry"]);$("feedback").textContent="";if(!window._cf){window._cf=1;confetti();yay()}return}
+if(TR.includes(L)&&!S.tiers.includes(L))return showTier(L);
+$("tier").classList.remove("on");lock=false;pickQ();const q=Q[S.cur-1],t=T(L);
+$("levelLabel").textContent="BÖLÜM "+L+" / "+MAXL+" · "+TN[t].toLocaleUpperCase("tr");$("bar").style.width=((L-1)/MAXL*100)+"%";$("heading").textContent="Zihnini kullan!";
+const c=$("question");
+if(!q){c.textContent="Bu seviyedeki soru havuzu tamamen bitti. Yeni sorular güncellemeyle eklenecek. İlerlemen kaydedildi.";hide(["answers","hint","hintBtn","retry"]);$("feedback").textContent="";return}
+show(["answers","hintBtn"]);hide(["retry"]);c.textContent=q.q;
+const op=$("answers");op.innerHTML="";[q.a,...q.d].sort(()=>Math.random()-.5).forEach(t=>{const b=document.createElement("button");b.className="answer";b.textContent=t;b.onclick=()=>{ctx();answer(t,b)};op.appendChild(b)});
+$("feedback").textContent="";showHint(q);
+if(S.wr){[...op.children].forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.classList.add("correct")});wrongUI()}}
+function showHint(q){const h=$("hint");if(S.hb.includes(q.id)){h.textContent="İpucu: "+q.h;h.classList.remove("hidden")}else h.classList.add("hidden")}
+function showTier(L){$("tt").textContent=TM[TR.indexOf(L)+1];$("ts").textContent="Bölüm "+L+" seni bekliyor. Sorular artık daha zor.";$("tier").classList.add("on");confetti();yay()}
+function answer(t,b){if(lock)return;const q=Q[S.cur-1];if(!q||S.lvl>MAXL)return;lock=true;const ok=t===q.a;
+ok?snd.ok():snd.no();
+[...$("answers").children].forEach(x=>{if(x.textContent===q.a)x.classList.add("correct");else if(x===b&&!ok)x.classList.add("wrong")});
+if(ok)setTimeout(()=>{lock=false;grade(t)},900);else grade(t)}
+function grade(t){const q=Q[S.cur-1];if(!q||S.lvl>MAXL)return;
+if(t===q.a){S.cur=0;S.lvl++;const done=S.lvl-1;let msg="Doğru!";
+if(done%3===0&&!S.rew.includes(done/3)){S.rew.push(done/3);S.tok+=5;msg="Doğru! +5 jeton kazandın.";setTimeout(snd.coin,450)}
+save();toast(msg);render()}
+else{S.wr=true;save();if(navigator.vibrate)try{navigator.vibrate([80,40,80])}catch(e){}wrongUI()}}
+function wrongUI(){hide(["hintBtn","hint"]);show(["retry"]);$("feedback").textContent="Yanlış cevap. Doğru şık yeşil gösterildi."}
+function hint(){const q=Q[S.cur-1];if(!q||S.wr)return;if(S.hb.includes(q.id)){showHint(q);return}
+if(S.tok<5){snd.no();$("feedback").textContent="Geçersiz bakiye! İpucu kullanmak için 5 jeton gerekiyor.";return}
+S.tok-=5;S.hb.push(q.id);save();hud();showHint(q);snd.coin()}
+function levels(){const g=$("levelgrid");g.innerHTML="";for(let i=1;i<=MAXL;i++){const d=document.createElement("div");d.className="level"+(i<S.lvl?" done":i===S.lvl?" current":"");d.textContent=i<S.lvl?"✓ "+i:i;g.appendChild(d)}}
+function shopUI(){hud();$("themes").innerHTML=THEMES.map(t=>{const own=S.th.includes(t[0]),on=S.theme===t[0];return '<div class="shopitem"><strong>'+t[1]+'</strong><span class="muted">'+(own?"Açık":t[2]+" jeton")+'</span><br><button class="secondary" data-t="'+t[0]+'">'+(on?"Seçili":own?"Kullan":"Jetonla aç")+"</button></div>"}).join("")}
+function page(p){["game","levels","shop"].forEach(x=>{$(x+"Page").classList.toggle("hidden",x!==p);$(x+"Tab").classList.toggle("active",x===p)});if(p==="levels")levels();if(p==="shop")shopUI()}
+$("gameTab").onclick=()=>page("game");$("levelsTab").onclick=()=>page("levels");$("shopTab").onclick=()=>page("shop");
+$("hintBtn").onclick=()=>{ctx();hint()};
+$("retry").onclick=()=>{ctx();snd.tap();if(!S.wr)return;S.wr=false;S.cur=0;pickQ();save();render()};
+$("tgo").onclick=()=>{ctx();snd.tap();if(!S.tiers.includes(S.lvl))S.tiers.push(S.lvl);save();render()};
+$("mute").onclick=()=>{S.snd=!S.snd;save();hud();if(S.snd){ctx();snd.tap()}};
+$("shopPage").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+if(b.dataset.p){toast("Bu prototipte gerçek ödeme yok. Play Billing ile bağlanacak.");return}
+if(b.dataset.t){const t=THEMES.find(x=>x[0]===b.dataset.t);if(!S.th.includes(t[0])){if(S.tok<t[2]){snd.no();toast("Yeterli jetonun yok.");return}S.tok-=t[2];S.th.push(t[0]);snd.coin()}S.theme=t[0];save();applyTheme();shopUI()}};
+applyTheme();render();
+</script></body></html>
